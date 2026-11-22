@@ -1,155 +1,99 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { segmentSchema } from '@/lib/segments';
-import beach from "@/assets/auth-beach.jpg";
-import logoIcon from "@/assets/e-imovel-icone.png.asset.json";
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { lovable } from '@/integrations/lovable';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { RegistrationFields, RegistrationField, registrationFormData } from '@/components/RegistrationFields';
+import { registrationComplete, registrationSchema, type AccountType } from '@/lib/registration';
+import { useMe } from '@/lib/me';
+import beach from '@/assets/auth-beach.jpg';
+import logoIcon from '@/assets/e-imovel-icone.png.asset.json';
 
-export const Route = createFileRoute("/auth")({
+export const Route = createFileRoute('/auth')({
   staticData: { sitemap: true },
-  head: () => ({
-    meta: [
-      { title: "Entrar — e-imóvel" },
-      { name: "description", content: "Acesse ou crie sua conta de proprietário, corretor ou imobiliária." },
-      { property: "og:title", content: "Entrar — e-imóvel" },
-      { property: "og:description", content: "Acesse ou crie sua conta e-imóvel de proprietário, corretor ou imobiliária." },
-      { property: 'og:type', content: 'website' },
-      { name: 'twitter:card', content: 'summary_large_image' },
-    ],
-  }),
+  validateSearch: (s: Record<string, unknown>): { cadastro?: boolean } => s['cadastro'] === true || s['cadastro'] === 'true' ? { cadastro: true } : {},
+  head: () => ({ meta: [
+    { title: 'Entrar ou criar conta — e-imóvel' },
+    { name: 'description', content: 'Crie seu cadastro de proprietário, corretor ou imobiliária no e-imóvel, com e-mail ou Google.' },
+    { property: 'og:title', content: 'Entrar ou criar conta — e-imóvel' },
+    { property: 'og:description', content: 'Cadastro de proprietários, corretores e imobiliárias com dados obrigatórios por perfil.' },
+    { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' },
+  ] }),
   component: AuthPage,
 });
 
-const UFS = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
-type T = "owner" | "broker" | "agency";
-
 function AuthPage() {
   const navigate = useNavigate();
+  const { cadastro } = Route.useSearch();
+  const { data: me } = useMe();
   const [loading, setLoading] = useState(false);
-  const [type, setType] = useState<T>("owner");
+  const [type, setType] = useState<AccountType>('owner');
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    if (me) void navigate({ to: registrationComplete(me.profile) ? '/painel' : '/completar-cadastro', replace: true });
+  }, [me, navigate]);
 
   async function signIn(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({
-      email: String(f.get("email")),
-      password: String(f.get("password")),
-    });
-    setLoading(false);
-    if (error) { toast.error("E-mail ou senha incorretos."); return; }
-    const chosen = segmentSchema.safeParse(sessionStorage.getItem('selected-segment'));
-    sessionStorage.removeItem('selected-segment');
-    navigate({ to: "/painel", search: chosen.success ? { segmento: chosen.data } : {} });
+    setLoading(true); setError('');
+    try {
+      const { error: authError } = await supabase.auth.signInWithPassword({ email: String(f.get('email')).trim(), password: String(f.get('password')) });
+      if (authError) throw new Error('E-mail ou senha incorretos.');
+      await navigate({ to: '/painel' });
+    } catch (err) { setError(err instanceof Error ? err.message : 'Não foi possível entrar.'); }
+    finally { setLoading(false); }
   }
-
   async function signUp(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const creci = String(f.get("creci") ?? "").trim();
-    if (type !== "owner" && !creci) { toast.error("Informe o número do CRECI."); return; }
+    e.preventDefault(); setError('');
+    const form = e.currentTarget;
+    const parsed = registrationSchema.safeParse(registrationFormData(form, type));
+    if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? 'Confira os dados obrigatórios.'); return; }
+    const f = new FormData(form);
     setLoading(true);
-    const { error } = await supabase.auth.signUp({
-      email: String(f.get("email")),
-      password: String(f.get("password")),
-      options: {
-        emailRedirectTo: window.location.origin + "/painel",
-        data: {
-          account_type: type,
-          full_name: String(f.get("full_name")),
-          phone: String(f.get("phone") ?? ""),
-          company_name: String(f.get("company_name") ?? ""),
-          creci: type === "owner" ? null : creci,
-          creci_uf: type === "owner" ? null : String(f.get("creci_uf") ?? ""),
-        },
-      },
-    });
-    setLoading(false);
-    if (error) { toast.error(error.message); return; }
-    setSent(true);
+    try {
+      const { data, error: authError } = await supabase.auth.signUp({ email: parsed.data.email, password: String(f.get('password')), options: {
+        emailRedirectTo: window.location.origin + '/auth',
+        data: { ...parsed.data, full_name: type === 'agency' ? parsed.data.company_name : parsed.data.full_name },
+      } });
+      if (authError) throw authError;
+      if (data.session) await navigate({ to: '/painel' });
+      else setSent(true);
+    } catch (err) { setError(err instanceof Error ? err.message : 'Não foi possível criar a conta.'); }
+    finally { setLoading(false); }
   }
-
-  return (
-    <div className="relative flex min-h-screen items-center justify-center px-4 py-10">
-      <img src={beach} alt="Praia com areia e mar" width={1920} height={1280} className="absolute inset-0 h-full w-full object-cover" />
-      <div className="absolute inset-0 bg-veil" />
-      <div className="relative w-full max-w-md rounded-3xl bg-card p-6 shadow-soft sm:p-8">
-        <Link to="/" className="flex items-center gap-3">
-          <img src={logoIcon.url} alt="" width={738} height={716} className="h-10 w-10 shrink-0" />
-          <span className="text-2xl font-bold tracking-tight text-foreground">e-imóvel</span>
-        </Link>
-        <h1 className="mt-4 text-lg font-semibold text-foreground">Entre ou crie sua conta de proprietário, corretor ou imobiliária</h1>
-        {sent ? (
-          <div className="mt-6 space-y-2">
-            <h2 className="text-2xl font-semibold">Confira seu e-mail</h2>
-            <p className="text-sm text-muted-foreground">
-              Enviamos um link de confirmação. {type !== "owner" && "Depois de confirmar, seu CRECI será conferido pelo administrador antes de liberar o acesso aos imóveis."}
-            </p>
-          </div>
-        ) : (
-          <Tabs defaultValue="in" className="mt-6">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="in">Entrar</TabsTrigger>
-              <TabsTrigger value="up">Criar conta</TabsTrigger>
-            </TabsList>
-            <TabsContent value="in">
-              <form onSubmit={signIn} className="mt-4 space-y-4">
-                <Field name="email" label="E-mail" type="email" />
-                <Field name="password" label="Senha" type="password" />
-                <Button className="w-full" disabled={loading}>Entrar</Button>
-              </form>
-            </TabsContent>
-            <TabsContent value="up">
-              <form onSubmit={signUp} className="mt-4 space-y-4">
-                <div className="grid grid-cols-3 gap-2">
-                  {(["owner", "broker", "agency"] as T[]).map((t) => (
-                    <button
-                      type="button"
-                      key={t}
-                      onClick={() => setType(t)}
-                      className={`rounded-xl border px-2 py-3 text-xs font-semibold ${type === t ? "border-primary bg-secondary text-primary" : "text-muted-foreground"}`}
-                    >
-                      {t === "owner" ? "Proprietário" : t === "broker" ? "Corretor" : "Imobiliária"}
-                    </button>
-                  ))}
-                </div>
-                <Field name="full_name" label={type === "agency" ? "Responsável" : "Nome completo"} />
-                {type === "agency" && <Field name="company_name" label="Nome da imobiliária" />}
-                <Field name="phone" label="Telefone / WhatsApp" required={false} />
-                {type !== "owner" && (
-                  <div className="grid grid-cols-3 gap-2">
-                    <div className="col-span-2"><Field name="creci" label="CRECI" /></div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="creci_uf">UF</Label>
-                      <select id="creci_uf" name="creci_uf" className="h-9 w-full rounded-md border bg-background px-2 text-sm" defaultValue="SP">
-                        {UFS.map((u) => <option key={u}>{u}</option>)}
-                      </select>
-                    </div>
-                  </div>
-                )}
-                <Field name="email" label="E-mail" type="email" />
-                <Field name="password" label="Senha (mín. 6)" type="password" />
-                <Button className="w-full" disabled={loading}>Criar conta</Button>
-              </form>
-            </TabsContent>
-          </Tabs>
-        )}
-      </div>
+  async function google() {
+    setLoading(true); setError('');
+    try {
+      sessionStorage.setItem('registration-account-type', type);
+      const result = await lovable.auth.signInWithOAuth('google', { redirect_uri: window.location.origin + '/auth', extraParams: { prompt: 'select_account' } });
+      if (result.error) throw result.error;
+      if (result.redirected) return;
+      await navigate({ to: '/painel' });
+    } catch { setError('Não foi possível entrar pelo Google. Tente novamente.'); }
+    finally { setLoading(false); }
+  }
+  return <div className="relative flex min-h-screen items-center justify-center px-4 py-10">
+    <img src={beach} alt="Praia com areia e mar" width={1920} height={1280} className="absolute inset-0 h-full w-full object-cover" />
+    <div className="absolute inset-0 bg-veil" />
+    <div className="relative w-full max-w-md rounded-lg bg-card p-6 shadow-soft sm:p-8">
+      <Link to="/" className="flex items-center gap-3"><img src={logoIcon.url} alt="" width={738} height={716} className="h-10 w-10 shrink-0" /><span className="text-2xl font-bold text-foreground">e-imóvel</span></Link>
+      <h1 className="mt-4 text-lg font-semibold">Entre ou crie sua conta</h1>
+      {sent ? <div className="mt-6 space-y-2"><h2 className="text-2xl font-semibold">Confira seu e-mail</h2><p className="text-sm text-muted-foreground">Enviamos um link de confirmação. {type !== 'owner' && 'Seu CRECI será conferido pelo administrador antes de liberar o acesso aos imóveis.'}</p></div> : <>
+        <Tabs defaultValue={cadastro ? 'up' : 'in'} className="mt-6" onValueChange={() => setError('')}>
+          <TabsList className="grid w-full grid-cols-2"><TabsTrigger value="in">Entrar</TabsTrigger><TabsTrigger value="up">Criar conta</TabsTrigger></TabsList>
+          <TabsContent value="in"><form onSubmit={signIn} className="mt-4 space-y-4"><RegistrationField name="email" label="E-mail" type="email" /><RegistrationField name="password" label="Senha" type="password" /><Button className="w-full" disabled={loading}>Entrar</Button></form></TabsContent>
+          <TabsContent value="up"><form onSubmit={signUp} className="mt-4 space-y-4"><RegistrationFields type={type} onType={setType} /><RegistrationField name="password" label="Senha (mín. 6)" type="password" /><Button className="w-full" disabled={loading}>Criar conta</Button></form></TabsContent>
+        </Tabs>
+        {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
+        <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />ou<span className="h-px flex-1 bg-border" /></div>
+        <Button type="button" variant="outline" className="google-signin w-full" disabled={loading} onClick={google}>
+          <svg aria-hidden="true" width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+          Continuar com Google
+        </Button>
+      </>}
     </div>
-  );
-}
-
-function Field({ name, label, type = "text", required = true }: { name: string; label: string; type?: string; required?: boolean }) {
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={name}>{label}</Label>
-      <Input id={name} name={name} type={type} required={required} minLength={type === "password" ? 6 : undefined} />
-    </div>
-  );
+  </div>;
 }

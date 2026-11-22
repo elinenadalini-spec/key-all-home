@@ -52,6 +52,9 @@
 }
 
 :root {
+  --google-background: #FFFFFF;
+  --google-border: #747775;
+  --google-foreground: #1F1F1F;
   --radius: 0.875rem;
   /* sand + deep ocean + terracotta */
   --background: oklch(0.975 0.012 85);
@@ -127,3 +130,21 @@
 @utility text-glow {
   text-shadow: 0 1px 14px oklch(0.2 0.05 225 / 0.6);
 }
+
+.dark {
+  --google-background: #131314;
+  --google-border: #8E918F;
+  --google-foreground: #E3E3E3;
+}
+.google-signin {
+  background: var(--google-background);
+  border: 1px solid var(--google-border);
+  color: var(--google-foreground);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  padding-inline: 12px;
+  gap: 10px;
+}
+.google-signin:hover { background: var(--google-background); color: var(--google-foreground); }
+.google-signin svg { width: 18px; height: 18px; flex: none; }

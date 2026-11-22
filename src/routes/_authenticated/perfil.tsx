@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useState } from 'react';
 import { OwnerDirectory } from '@/components/OwnerDirectory';
+import { registrationSchema } from '@/lib/registration';
 
 export const Route = createFileRoute("/_authenticated/perfil")({
   staticData: { sitemap: false },
@@ -32,6 +33,12 @@ function Perfil() {
     e.preventDefault();
     if (!p || saving) return;
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const parsed = registrationSchema.safeParse({
+      account_type: p.account_type, full_name: f['full_name'] ?? p.full_name,
+      company_name: f['company_name'] ?? p.company_name ?? '', document: f['document'] ?? '',
+      email: p.email ?? '', creci: f['creci'] ?? p.creci ?? '', creci_uf: f['creci_uf'] ?? p.creci_uf ?? '',
+    });
+    if (!parsed.success) { toast.error(parsed.error.issues[0]?.message ?? 'Confira os dados obrigatórios.'); return; }
     setSaving(true);
     try {
       const { error } = await supabase.from("profiles").update(f as Partial<Profile>).eq("id", p.id).select('id').single();
@@ -54,7 +61,7 @@ function Perfil() {
 
       <Section title="Dados pessoais">
         <F n="full_name" l="Nome completo" v={p.full_name} />
-        {p.account_type === "agency" && <F n="company_name" l="Nome da imobiliária" v={p.company_name} />}
+        {p.account_type === "agency" && <F n="company_name" l="Razão social" v={p.company_name} />}
         <F n="document" l={p.account_type === "agency" ? "CNPJ" : "CPF"} v={p.document} />
         <F n="address" l="Endereço" v={p.address} />
         <F n="city" l="Cidade / UF" v={p.city} />
@@ -68,7 +75,7 @@ function Perfil() {
 
       {agent && (
         <Section title="CRECI" extra={<Badge variant={p.creci_status === "approved" ? "secondary" : "destructive"}>{statusLabel[p.creci_status]}</Badge>}>
-          <F n="creci" l="Número" v={p.creci} />
+          <F n="creci" l={`CRECI-SC com final ${p.account_type === 'agency' ? 'J' : 'F'}`} v={p.creci} />
           <F n="creci_uf" l="UF" v={p.creci_uf} />
           <p className="text-xs text-muted-foreground sm:col-span-2">Ao alterar o CRECI, ele volta para análise.</p>
         </Section>
