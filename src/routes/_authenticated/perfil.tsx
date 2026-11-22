@@ -1,3 +1,4 @@
+import { requireCompleteRegistration } from '@/lib/registration-guard';
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -12,6 +13,7 @@ import { OwnerDirectory } from '@/components/OwnerDirectory';
 
 export const Route = createFileRoute("/_authenticated/perfil")({
   staticData: { sitemap: false },
+  beforeLoad: requireCompleteRegistration,
   head: () => ({ meta: [{ title: "Meu cadastro — e-imóvel" }, { name: "description", content: "Dados pessoais, contatos e bancários." }, { property: 'og:title', content: 'Meu cadastro — e-imóvel' }, { property: 'og:description', content: 'Cadastro pessoal e contatos no e-imóvel.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }),
   component: Perfil,
 });

@@ -43,7 +43,7 @@ function Index() {
               Diretamente pelo proprietário
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <Button asChild size="lg" variant="accent"><Link to="/auth">Criar conta</Link></Button>
+              <Button asChild size="lg" variant="accent"><Link to="/auth" search={{ cadastro: true }}>Criar conta</Link></Button>
               <Button asChild size="lg" variant="glass"><Link to="/auth">Já tenho conta</Link></Button>
             </div>
           </div>

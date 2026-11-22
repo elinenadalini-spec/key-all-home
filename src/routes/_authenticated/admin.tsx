@@ -1,3 +1,4 @@
+import { requireCompleteRegistration } from '@/lib/registration-guard';
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { addMonths, format, parseISO } from "date-fns";
@@ -16,6 +17,7 @@ import { TERM_KEYS, useTerms, type TermKey } from "@/lib/terms";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   staticData: { sitemap: false },
+  beforeLoad: requireCompleteRegistration,
   head: () => ({ meta: [{ title: "Administração — e-imóvel" }, { name: "description", content: "Aprovação de CRECI e mensalidades." }, { property: 'og:title', content: 'Administração — e-imóvel' }, { property: 'og:description', content: 'Gestão de profissionais, mensalidades e termos.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }),
   component: Admin,
 });

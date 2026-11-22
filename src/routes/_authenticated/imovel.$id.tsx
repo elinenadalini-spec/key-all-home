@@ -1,3 +1,4 @@
+import { requireCompleteRegistration } from '@/lib/registration-guard';
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -28,6 +29,7 @@ import { setAgentAuthorizations } from '@/lib/authorizations.functions';
 
 export const Route = createFileRoute("/_authenticated/imovel/$id")({
   staticData: { sitemap: false },
+  beforeLoad: requireCompleteRegistration,
   head: () => ({ meta: [{ title: "Imóvel — e-imóvel" }, { name: "description", content: "Valores, informações e autorizações do imóvel." }, { property: 'og:title', content: 'Imóvel — e-imóvel' }, { property: 'og:description', content: 'Informações e histórico do imóvel autorizado.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }),
   component: PropertyPage,
 });

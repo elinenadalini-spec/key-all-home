@@ -1,3 +1,4 @@
+import { requireCompleteRegistration } from '@/lib/registration-guard';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -12,6 +13,7 @@ import { Label } from '@/components/ui/label';
 
 export const Route = createFileRoute('/_authenticated/cadastrar-imovel')({
   staticData: { sitemap: false },
+  beforeLoad: requireCompleteRegistration,
   head: () => ({ meta: [{ title: 'Cadastrar imóvel — e-imóvel' }, { name: 'description', content: 'Cadastre um imóvel em Venda, Anual ou Temporada.' }, { property: 'og:title', content: 'Cadastrar imóvel — e-imóvel' }, { property: 'og:description', content: 'Novo imóvel com segmentos e percentuais.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
   component: CadastrarImovel,
 });

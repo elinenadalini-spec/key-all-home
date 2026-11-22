@@ -1,3 +1,4 @@
+import { requireCompleteRegistration } from '@/lib/registration-guard';
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
@@ -10,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/_authenticated/financeiro")({
   staticData: { sitemap: false },
+  beforeLoad: requireCompleteRegistration,
   head: () => ({ meta: [{ title: "Financeiro — e-imóvel" }, { name: "description", content: "Mensalidade e histórico de pagamentos." }, { property: 'og:title', content: 'Financeiro — e-imóvel' }, { property: 'og:description', content: 'Mensalidade e pagamentos no e-imóvel.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }),
   component: Financeiro,
 });

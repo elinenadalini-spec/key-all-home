@@ -567,6 +567,16 @@ export type Database = {
           whatsapp: string
         }[]
       }
+      complete_registration: {
+        Args: {
+          _company: string
+          _creci: string
+          _document: string
+          _name: string
+          _type: Database["public"]["Enums"]["account_type"]
+        }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -612,6 +622,19 @@ export type Database = {
       }
       owns_property: { Args: { _pid: string; _uid: string }; Returns: boolean }
       property_owner: { Args: { _pid: string }; Returns: string }
+      registration_complete: { Args: { _uid: string }; Returns: boolean }
+      registration_fields_valid: {
+        Args: {
+          _company: string
+          _creci: string
+          _document: string
+          _email: string
+          _name: string
+          _type: Database["public"]["Enums"]["account_type"]
+          _uf: string
+        }
+        Returns: boolean
+      }
       save_property_change: {
         Args: {
           _actor: string

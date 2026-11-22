@@ -26,3 +26,5 @@
 - Granting/revoking agent authorizations goes through the setAgentAuthorizations server function (owner of each property or verified admin), which records acceptance time, edge IP and granter; agents read their own term evidence via the agent_authorization_terms RPC. Why: trustworthy term records without letting browsers write IPs.
 - Owner-only accounts (owner role, not admin) use a left sidebar navigation in AppShell; admin and professional navigation stay separate. Why: each profile's layout is configured independently.
 - Authorization term PDFs are generated client-side (jspdf) from RLS-visible data; the validation code derives from the authorization id. Why: no server storage needed until the validation page exists.
+
+- Registration uses a shared schema and child registration guards without replacing the managed auth layout; SQL validates completion and gates application data through restrictive policies and permission helpers. Why: Google and email accounts must complete the same required fields without granting approval or elevated roles.

@@ -92,6 +92,13 @@
       "when": 1794669332532,
       "tag": "0012_owner_layout_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795314274849,
+      "tag": "0013_require_complete_registration",
+      "breakpoints": true
     }
   ]
 }
