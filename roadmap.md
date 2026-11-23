@@ -1,5 +1,5 @@
 # Alterações
-- [ ] Exigir cadastro por perfil (CPF, CRECI-SC F/J ou CNPJ e razão social), inclusive após Google; validar e testar bloqueio até completar.
+- [x] Cadastro obrigatório por perfil implementado, inclusive na entrada pelo Google: CPF/nome para proprietário e corretor, CRECI-SC F para corretor, CRECI-SC J/CNPJ/razão social para imobiliária; e-mail obrigatório. Conferidos na prévia com contas temporárias o bloqueio das telas, rejeição de final incorreto, conclusão e persistência dos três perfis; profissionais continuam com aprovação pendente, sem dados bancários. 22 testes aprovados e compilação sem erros. Google habilitado; autenticação no provedor Google não exercitada nesta rodada.
 - [x] Permitir baixar o termo de cada imóvel autorizado com partes, data/hora do aceite e IP do proprietário quando registrado.
 - [x] Cadastrar pelo menos dez corretores/imobiliárias fictícios de Jurerê com CRECI aprovado.
 - [x] Criar gestão de profissionais para proprietário e administrador, com autorização individual ou de todos os imóveis e resumo da cobertura.
