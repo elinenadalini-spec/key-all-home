@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AguardandoCreciRouteImport } from './routes/aguardando-creci'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CompletarCadastroRouteImport } from './routes/completar-cadastro'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -30,6 +31,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AguardandoCreciRoute = AguardandoCreciRouteImport.update({
+  id: '/aguardando-creci',
+  path: '/aguardando-creci',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -93,6 +99,7 @@ const AuthenticatedImovelIdRoute = AuthenticatedImovelIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/aguardando-creci': typeof AguardandoCreciRoute
   '/auth': typeof AuthRoute
   '/completar-cadastro': typeof CompletarCadastroRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -107,6 +114,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/aguardando-creci': typeof AguardandoCreciRoute
   '/auth': typeof AuthRoute
   '/completar-cadastro': typeof CompletarCadastroRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -123,6 +131,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/aguardando-creci': typeof AguardandoCreciRoute
   '/auth': typeof AuthRoute
   '/completar-cadastro': typeof CompletarCadastroRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -139,6 +148,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/aguardando-creci'
     | '/auth'
     | '/completar-cadastro'
     | '/sitemap.xml'
@@ -153,6 +163,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/aguardando-creci'
     | '/auth'
     | '/completar-cadastro'
     | '/sitemap.xml'
@@ -168,6 +179,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/aguardando-creci'
     | '/auth'
     | '/completar-cadastro'
     | '/sitemap.xml'
@@ -184,6 +196,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AguardandoCreciRoute: typeof AguardandoCreciRoute
   AuthRoute: typeof AuthRoute
   CompletarCadastroRoute: typeof CompletarCadastroRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -203,6 +216,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aguardando-creci': {
+      id: '/aguardando-creci'
+      path: '/aguardando-creci'
+      fullPath: '/aguardando-creci'
+      preLoaderRoute: typeof AguardandoCreciRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -313,6 +333,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AguardandoCreciRoute: AguardandoCreciRoute,
   AuthRoute: AuthRoute,
   CompletarCadastroRoute: CompletarCadastroRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

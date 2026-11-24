@@ -2,6 +2,17 @@ import { z } from 'zod';
 
 export const accountTypes = ['owner', 'broker', 'agency'] as const;
 export type AccountType = typeof accountTypes[number];
+export function validCpf(value: string) {
+  const digits = value.replace(/[.\-\s]/g, '');
+  if (!/^\d{11}$/.test(digits) || /^(\d)\1{10}$/.test(digits)) return false;
+  for (const length of [9, 10]) {
+    let sum = 0;
+    for (let i = 0; i < length; i++) sum += Number(digits[i]) * (length + 1 - i);
+    const remainder = (sum * 10) % 11;
+    if (Number(digits[length]) !== (remainder === 10 ? 0 : remainder)) return false;
+  }
+  return true;
+}
 const text = z.string().trim().max(150);
 export const registrationSchema = z.object({
   account_type: z.enum(accountTypes),
@@ -18,7 +29,7 @@ export const registrationSchema = z.object({
     if (!/^\d{14}$/.test(v.document)) issue('document', 'Informe o CNPJ com 14 dígitos.');
   } else {
     if (!/^\S+\s+\S+/.test(v.full_name)) issue('full_name', 'Informe seu nome completo.');
-    if (!/^\d{11}$/.test(v.document)) issue('document', 'Informe o CPF com 11 dígitos.');
+    if (!validCpf(v.document)) issue('document', 'CPF inválido. Confira os 11 dígitos, incluindo os dígitos verificadores.');
   }
   if (v.account_type !== 'owner') {
     const suffix = v.account_type === 'broker' ? 'F' : 'J';

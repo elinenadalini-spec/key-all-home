@@ -99,6 +99,13 @@
       "when": 1795314274849,
       "tag": "0013_require_complete_registration",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795497218211,
+      "tag": "0014_validate_cpf_and_official_creci_review",
+      "breakpoints": true
     }
   ]
 }

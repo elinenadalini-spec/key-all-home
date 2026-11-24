@@ -111,6 +111,57 @@ export type Database = {
           },
         ]
       }
+      creci_verifications: {
+        Row: {
+          account_type: Database["public"]["Enums"]["account_type"]
+          creci: string
+          document: string
+          id: string
+          official_name: string
+          profile_id: string
+          source_url: string
+          verified_at: string
+          verified_by: string
+        }
+        Insert: {
+          account_type: Database["public"]["Enums"]["account_type"]
+          creci: string
+          document: string
+          id?: string
+          official_name: string
+          profile_id: string
+          source_url?: string
+          verified_at?: string
+          verified_by: string
+        }
+        Update: {
+          account_type?: Database["public"]["Enums"]["account_type"]
+          creci?: string
+          document?: string
+          id?: string
+          official_name?: string
+          profile_id?: string
+          source_url?: string
+          verified_at?: string
+          verified_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creci_verifications_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "creci_verifications_verified_by_fkey"
+            columns: ["verified_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       owner_directory: {
         Row: {
           address: string | null
@@ -643,6 +694,11 @@ export type Database = {
           _patch: Json
           _property_id: string
         }
+        Returns: undefined
+      }
+      valid_cpf: { Args: { _value: string }; Returns: boolean }
+      verify_creci: {
+        Args: { _active: boolean; _official_name: string; _profile_id: string }
         Returns: undefined
       }
     }

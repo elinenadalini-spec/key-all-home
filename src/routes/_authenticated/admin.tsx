@@ -14,6 +14,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ProfessionalsManager } from "@/components/ProfessionalsManager";
 import { TERM_KEYS, useTerms, type TermKey } from "@/lib/terms";
+import { Checkbox } from '@/components/ui/checkbox';
+import { CRECI_SC_CONSULTATION, creciReviewMatches } from '@/lib/creci-review';
 
 export const Route = createFileRoute("/_authenticated/admin")({
   staticData: { sitemap: false },
@@ -33,6 +35,14 @@ function Admin() {
       const { data, error } = await supabase.from("profiles").select("*").order("created_at", { ascending: false });
       if (error) throw error;
       return data as Profile[];
+    },
+  });
+  const reviews = useQuery({
+    queryKey: ['creci-reviews'], enabled: !!me?.isAdmin,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('creci_verifications').select('*');
+      if (error) throw error;
+      return data;
     },
   });
   if (!me?.isAdmin) return <p>Acesso restrito ao administrador.</p>;
@@ -63,7 +73,7 @@ function Admin() {
   }
 
   const all = users.data ?? [];
-  const pending = all.filter((u) => u.creci_status === "pending");
+  const pending = all.filter((u) => u.account_type !== 'owner' && u.creci_status !== 'rejected' && (u.creci_status !== 'approved' || !(reviews.data ?? []).some((v) => creciReviewMatches(u, v))));
   const filtered = all.filter((u) => [u.full_name, u.company_name, u.email, u.creci].join(" ").toLowerCase().includes(q.toLowerCase()));
   const activeCount = all.filter((u) => isSubscriptionActive(u.subscription_until)).length;
 
@@ -91,10 +101,10 @@ function Admin() {
               <div>
                 <b>{u.company_name || u.full_name}</b> <Badge variant="secondary">{accountLabel[u.account_type]}</Badge>
                 <p className="text-sm text-muted-foreground">CRECI {u.creci}/{u.creci_uf} · {u.email}</p>
-                <a className="text-xs text-primary underline" href="https://www.cofeci.gov.br/consulta-cadastro-nacional" target="_blank" rel="noreferrer">Consultar no COFECI</a>
+                <a className="text-xs text-primary underline" href={CRECI_SC_CONSULTATION} target="_blank" rel="noreferrer">Consultar no CRECI-SC</a>
               </div>
               <div className="flex gap-2">
-                <Button size="sm" variant="success" onClick={() => setCreci(u.id, "approved")}>Aprovar</Button>
+                <CreciReview profile={u} onSaved={() => { void refresh(); void qc.invalidateQueries({ queryKey: ['creci-reviews'] }); }} />
                 <Button size="sm" variant="outline" onClick={() => setCreci(u.id, "rejected")}>Recusar</Button>
               </div>
             </div>
@@ -109,7 +119,7 @@ function Admin() {
                 <div className="min-w-0">
                   <b>{u.company_name || u.full_name || u.email}</b> <Badge variant="secondary">{accountLabel[u.account_type]}</Badge>
                   <p className="text-sm text-muted-foreground">
-                    {u.email} · {ok ? `em dia até ${format(parseISO(u.subscription_until!), "dd/MM/yyyy")}` : "mensalidade pendente"}
+                    {u.email} · {ok && u.subscription_until ? `em dia até ${format(parseISO(u.subscription_until), "dd/MM/yyyy")}` : "mensalidade pendente"}
                   </p>
                 </div>
                 <Button size="sm" variant={ok ? "outline" : "accent"} onClick={() => registerPayment(u)}>Registrar pagamento</Button>
@@ -122,6 +132,25 @@ function Admin() {
       </Tabs>
     </div>
   );
+}
+
+function CreciReview({ profile, onSaved }: { profile: Profile; onSaved: () => void }) {
+  const [name, setName] = useState('');
+  const [active, setActive] = useState(false);
+  const [saving, setSaving] = useState(false);
+  async function approve(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault(); if (saving) return; setSaving(true);
+    const { error } = await supabase.rpc('verify_creci', { _profile_id: profile.id, _official_name: name, _active: active });
+    setSaving(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success('CRECI conferido e aprovado'); onSaved();
+  }
+  return <form onSubmit={approve} className="max-w-xs space-y-2">
+    <Label htmlFor={`official-${profile.id}`}>Nome ou razão social na consulta oficial</Label>
+    <Input id={`official-${profile.id}`} value={name} onChange={(e) => setName(e.target.value)} required maxLength={150} />
+    <div className="flex items-start gap-2"><Checkbox id={`active-${profile.id}`} checked={active} onCheckedChange={(value) => setActive(value === true)} /><Label htmlFor={`active-${profile.id}`}>Conferi no CRECI-SC: registro ativo e vinculado ao nome acima</Label></div>
+    <Button size="sm" variant="success" disabled={!active || !name.trim() || saving}>{saving ? 'Confirmando…' : 'Confirmar e aprovar'}</Button>
+  </form>;
 }
 
 function TermsEditor() {
