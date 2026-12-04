@@ -29,3 +29,4 @@
 
 - Registration uses a shared schema and child registration guards without replacing the managed auth layout; SQL validates completion and gates application data through restrictive policies and permission helpers. Why: Google and email accounts must complete the same required fields without granting approval or elevated roles.
 - CPF check digits are validated in the shared registration schema and SQL; CRECI approval uses an admin-only atomic review RPC with official-name evidence and identity-matching access checks. Why: client validation or an approval flag alone cannot prove valid identity or professional registration; official review is manual, never inferred from number format.
+- The app MCP server (src/lib/mcp) is read-only and OAuth-protected; tools query with the caller's token so existing RLS decides visibility. Why: external assistants must never see more than the user sees, and writes stay on the audited server functions.

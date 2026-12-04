@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "sdk_version": "3.4.0",
+  "path": "/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://kgnekqlnfzztprtgrtip.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "e-imovel",
+      "version": "0.1.0",
+      "title": "e-imovel"
+    },
+    "tools": [
+      {
+        "name": "list_properties",
+        "title": "Listar imóveis",
+        "description": "Lista os imóveis que o usuário conectado pode ver (próprios ou autorizados), opcionalmente por segmento.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "segment": {
+              "description": "Filtrar por segmento: venda, anual ou temporada.",
+              "type": "string",
+              "enum": [
+                "venda",
+                "anual",
+                "temporada"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_property_calendar",
+        "title": "Ver calendário do imóvel",
+        "description": "Mostra dias bloqueados e diárias de um imóvel visível ao usuário em um intervalo de datas.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "property_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "ID do imóvel (de list_properties)."
+            },
+            "from": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "Data inicial AAAA-MM-DD."
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "Data final AAAA-MM-DD."
+            }
+          },
+          "required": [
+            "property_id",
+            "from",
+            "to"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}

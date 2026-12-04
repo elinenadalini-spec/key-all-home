@@ -14,7 +14,9 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AguardandoCreciRouteImport } from './routes/aguardando-creci'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CompletarCadastroRouteImport } from './routes/completar-cadastro'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAutorizacoesRouteImport } from './routes/_authenticated/autorizacoes'
 import { Route as AuthenticatedCadastrarImovelRouteImport } from './routes/_authenticated/cadastrar-imovel'
@@ -22,6 +24,7 @@ import { Route as AuthenticatedFinanceiroRouteImport } from './routes/_authentic
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
 import { Route as AuthenticatedProfissionaisRouteImport } from './routes/_authenticated/profissionais'
+import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as AuthenticatedImovelIdRouteImport } from './routes/_authenticated/imovel.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -48,11 +51,22 @@ const CompletarCadastroRoute = CompletarCadastroRouteImport.update({
   path: '/completar-cadastro',
   getParentRoute: () => rootRouteImport,
 } as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -91,6 +105,11 @@ const AuthenticatedProfissionaisRoute =
     path: '/profissionais',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedImovelIdRoute = AuthenticatedImovelIdRouteImport.update({
   id: '/imovel/$id',
   path: '/imovel/$id',
@@ -102,7 +121,9 @@ export interface FileRoutesByFullPath {
   '/aguardando-creci': typeof AguardandoCreciRoute
   '/auth': typeof AuthRoute
   '/completar-cadastro': typeof CompletarCadastroRoute
+  '/mcp': typeof McpRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/autorizacoes': typeof AuthenticatedAutorizacoesRoute
   '/cadastrar-imovel': typeof AuthenticatedCadastrarImovelRoute
@@ -110,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/painel': typeof AuthenticatedPainelRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/profissionais': typeof AuthenticatedProfissionaisRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/imovel/$id': typeof AuthenticatedImovelIdRoute
 }
 export interface FileRoutesByTo {
@@ -117,7 +139,9 @@ export interface FileRoutesByTo {
   '/aguardando-creci': typeof AguardandoCreciRoute
   '/auth': typeof AuthRoute
   '/completar-cadastro': typeof CompletarCadastroRoute
+  '/mcp': typeof McpRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/autorizacoes': typeof AuthenticatedAutorizacoesRoute
   '/cadastrar-imovel': typeof AuthenticatedCadastrarImovelRoute
@@ -125,6 +149,7 @@ export interface FileRoutesByTo {
   '/painel': typeof AuthenticatedPainelRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/profissionais': typeof AuthenticatedProfissionaisRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/imovel/$id': typeof AuthenticatedImovelIdRoute
 }
 export interface FileRoutesById {
@@ -134,7 +159,9 @@ export interface FileRoutesById {
   '/aguardando-creci': typeof AguardandoCreciRoute
   '/auth': typeof AuthRoute
   '/completar-cadastro': typeof CompletarCadastroRoute
+  '/mcp': typeof McpRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/autorizacoes': typeof AuthenticatedAutorizacoesRoute
   '/_authenticated/cadastrar-imovel': typeof AuthenticatedCadastrarImovelRoute
@@ -142,6 +169,7 @@ export interface FileRoutesById {
   '/_authenticated/painel': typeof AuthenticatedPainelRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
   '/_authenticated/profissionais': typeof AuthenticatedProfissionaisRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/_authenticated/imovel/$id': typeof AuthenticatedImovelIdRoute
 }
 export interface FileRouteTypes {
@@ -151,7 +179,9 @@ export interface FileRouteTypes {
     | '/aguardando-creci'
     | '/auth'
     | '/completar-cadastro'
+    | '/mcp'
     | '/sitemap.xml'
+    | '/.well-known/oauth-protected-resource'
     | '/admin'
     | '/autorizacoes'
     | '/cadastrar-imovel'
@@ -159,6 +189,7 @@ export interface FileRouteTypes {
     | '/painel'
     | '/perfil'
     | '/profissionais'
+    | '/.lovable/oauth/consent'
     | '/imovel/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -166,7 +197,9 @@ export interface FileRouteTypes {
     | '/aguardando-creci'
     | '/auth'
     | '/completar-cadastro'
+    | '/mcp'
     | '/sitemap.xml'
+    | '/.well-known/oauth-protected-resource'
     | '/admin'
     | '/autorizacoes'
     | '/cadastrar-imovel'
@@ -174,6 +207,7 @@ export interface FileRouteTypes {
     | '/painel'
     | '/perfil'
     | '/profissionais'
+    | '/.lovable/oauth/consent'
     | '/imovel/$id'
   id:
     | '__root__'
@@ -182,7 +216,9 @@ export interface FileRouteTypes {
     | '/aguardando-creci'
     | '/auth'
     | '/completar-cadastro'
+    | '/mcp'
     | '/sitemap.xml'
+    | '/.well-known/oauth-protected-resource'
     | '/_authenticated/admin'
     | '/_authenticated/autorizacoes'
     | '/_authenticated/cadastrar-imovel'
@@ -190,6 +226,7 @@ export interface FileRouteTypes {
     | '/_authenticated/painel'
     | '/_authenticated/perfil'
     | '/_authenticated/profissionais'
+    | '/.lovable/oauth/consent'
     | '/_authenticated/imovel/$id'
   fileRoutesById: FileRoutesById
 }
@@ -199,7 +236,10 @@ export interface RootRouteChildren {
   AguardandoCreciRoute: typeof AguardandoCreciRoute
   AuthRoute: typeof AuthRoute
   CompletarCadastroRoute: typeof CompletarCadastroRoute
+  McpRoute: typeof McpRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -239,11 +279,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CompletarCadastroRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -295,6 +349,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfissionaisRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/.lovable/oauth/consent': {
+      id: '/.lovable/oauth/consent'
+      path: '/.lovable/oauth/consent'
+      fullPath: '/.lovable/oauth/consent'
+      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/imovel/$id': {
       id: '/_authenticated/imovel/$id'
       path: '/imovel/$id'
@@ -336,7 +397,11 @@ const rootRouteChildren: RootRouteChildren = {
   AguardandoCreciRoute: AguardandoCreciRoute,
   AuthRoute: AuthRoute,
   CompletarCadastroRoute: CompletarCadastroRoute,
+  McpRoute: McpRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
+  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

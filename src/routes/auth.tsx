@@ -7,12 +7,16 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { RegistrationFields, RegistrationField, registrationFormData } from '@/components/RegistrationFields';
 import { registrationComplete, registrationSchema, type AccountType } from '@/lib/registration';
 import { useMe } from '@/lib/me';
+import { oauthReturnPath } from '@/lib/oauth-return-path';
 import beach from '@/assets/auth-beach.jpg';
 import logoIcon from '@/assets/e-imovel-icone.png.asset.json';
 
 export const Route = createFileRoute('/auth')({
   staticData: { sitemap: true },
-  validateSearch: (s: Record<string, unknown>): { cadastro?: boolean } => s['cadastro'] === true || s['cadastro'] === 'true' ? { cadastro: true } : {},
+  validateSearch: (s: Record<string, unknown>): { cadastro?: boolean; next?: string } => ({
+    ...(s['cadastro'] === true || s['cadastro'] === 'true' ? { cadastro: true } : {}),
+    ...(typeof s['next'] === 'string' && oauthReturnPath(s['next']) !== '/' ? { next: oauthReturnPath(s['next']) } : {}),
+  }),
   head: () => ({ meta: [
     { title: 'Entrar ou criar conta — e-imóvel' },
     { name: 'description', content: 'Crie seu cadastro de proprietário, corretor ou imobiliária no e-imóvel, com e-mail ou Google.' },
@@ -25,15 +29,17 @@ export const Route = createFileRoute('/auth')({
 
 function AuthPage() {
   const navigate = useNavigate();
-  const { cadastro } = Route.useSearch();
+  const { cadastro, next } = Route.useSearch();
+  const goNext = () => { if (next) { window.location.href = next; return true; } return false; };
+  const back = (path: string) => window.location.origin + (next ? `/auth?next=${encodeURIComponent(next)}` : path);
   const { data: me } = useMe();
   const [loading, setLoading] = useState(false);
   const [type, setType] = useState<AccountType>('owner');
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {
-    if (me) void navigate({ to: registrationComplete(me.profile) ? '/painel' : '/completar-cadastro', replace: true });
-  }, [me, navigate]);
+    if (me) { if (registrationComplete(me.profile) && goNext()) return; void navigate({ to: registrationComplete(me.profile) ? '/painel' : '/completar-cadastro', replace: true }); }
+  }, [me, navigate]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function signIn(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -42,6 +48,7 @@ function AuthPage() {
     try {
       const { error: authError } = await supabase.auth.signInWithPassword({ email: String(f.get('email')).trim(), password: String(f.get('password')) });
       if (authError) throw new Error('E-mail ou senha incorretos.');
+      if (goNext()) return;
       await navigate({ to: '/painel' });
     } catch (err) { setError(err instanceof Error ? err.message : 'Não foi possível entrar.'); }
     finally { setLoading(false); }
@@ -55,7 +62,7 @@ function AuthPage() {
     setLoading(true);
     try {
       const { data, error: authError } = await supabase.auth.signUp({ email: parsed.data.email, password: String(f.get('password')), options: {
-        emailRedirectTo: window.location.origin + '/auth',
+        emailRedirectTo: back('/auth'),
         data: { ...parsed.data, full_name: type === 'agency' ? parsed.data.company_name : parsed.data.full_name },
       } });
       if (authError) throw authError;
@@ -68,7 +75,7 @@ function AuthPage() {
     setLoading(true); setError('');
     try {
       sessionStorage.setItem('registration-account-type', type);
-      const result = await lovable.auth.signInWithOAuth('google', { redirect_uri: window.location.origin + '/auth', extraParams: { prompt: 'select_account' } });
+      const result = await lovable.auth.signInWithOAuth('google', { redirect_uri: back('/auth'), extraParams: { prompt: 'select_account' } });
       if (result.error) throw result.error;
       if (result.redirected) return;
       await navigate({ to: '/painel' });
