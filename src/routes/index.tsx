@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarCheck, KeyRound, ShieldCheck, Wallet } from "lucide-react";
 import heroAsset from "@/assets/praia-aerea-apresentacao.png.asset.json";
 import logoMark from "@/assets/e-imovel-marca-transparente.png.asset.json";
 import logoStacked from "@/assets/e-imovel-logotipo.png.asset.json";
+import { LandingBenefits } from "@/components/LandingBenefits";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -19,13 +19,6 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
-
-const features = [
-  { icon: CalendarCheck, t: "Calendário vivo", d: "Bloqueie datas e ajuste diárias em segundos. Atualiza na hora para quem você autorizou." },
-  { icon: KeyRound, t: "Você decide quem vê", d: "Escolha quais corretores e imobiliárias trabalham cada imóvel." },
-  { icon: ShieldCheck, t: "Só CRECI ativo", d: "Todo corretor e imobiliária passa por conferência do CRECI antes de entrar." },
-  { icon: Wallet, t: "Mensalidade simples", d: "Um valor fixo por mês para cada perfil, sem surpresas." },
-];
 
 function Index() {
   return (
@@ -55,15 +48,7 @@ function Index() {
           </div>
         </div>
       </section>
-      <section className="mx-auto grid max-w-5xl gap-4 px-5 py-14 sm:grid-cols-2">
-        {features.map((f) => (
-          <div key={f.t} className="rounded-2xl border bg-card p-6 shadow-soft">
-            <f.icon className="h-6 w-6 text-accent" />
-            <h2 className="mt-3 text-xl font-semibold">{f.t}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{f.d}</p>
-          </div>
-        ))}
-      </section>
+      <LandingBenefits />
       <footer className="flex flex-col items-center gap-3 pb-10 text-center text-xs text-muted-foreground">
         <img src={logoStacked.url} alt="e-imóvel" width={767} height={885} className="h-20 w-auto" />
         <p>Mensalidade única de R$ 199,99 por perfil.</p>
